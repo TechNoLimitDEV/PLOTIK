@@ -2,6 +2,7 @@ name: Godot validation
 on:
   push:
     branches: [main]
+    paths: ['game/*.gd','game/*.gdshader','game/project.godot','tests/**','launcher/**','.github/workflows/check.yml']
   workflow_dispatch:
 permissions:
   contents: read
