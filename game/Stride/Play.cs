@@ -15,6 +15,7 @@ sealed class Play(PlotikGame game,Scene scene,Entity camera,Session session,Sea 
     readonly string[] plans=["deck","sail","still","net","box","fire","bed","lamp","crop","wall","rail","window","roof","steel","motor"];
     readonly string[] tools=["rod","spear","lens"];
     readonly string[] slots=["water","fruit","meal","herb"];
+    int packIndex=0;
     int plan=-1,rot,craft=0,mode=1,slot=1;
     bool started,playing,inventory,map,third;
     float angle,pitch=-.24f,now,sendIn;
@@ -148,6 +149,12 @@ sealed class Play(PlotikGame game,Scene scene,Entity camera,Session session,Sea 
         var me=state.GetProperty("me");
         var bag=me.GetProperty("bag");
         var player=Pos(me);
+        float solar=Sin((F(state,"sun")-6)*PI/12);
+        float day=Math.Clamp(solar*2.7f+.1f,0,1);
+        var sun=scene.Entities.First(e=>e.Name=="Sun");
+        sun.Get<LightComponent>().Intensity=(.05f+1.11f*day)*(F(state,"weather")==2?.52f:1f);
+        sun.Transform.Rotation=Quaternion.RotationYawPitchRoll(.7f,-.2f-.87f*Math.Max(0,solar),0);
+        scene.Entities.First(e=>e.Name=="Sky").Get<LightComponent>().Intensity=.13f+.27f*day;
         float blend=1-Exp(-16*dt);
         focus=V.Distance(focus,player)>4?player:V.Lerp(focus,player,blend);
         foreach(var (id,e) in objects)e.Transform.Position=V.Lerp(e.Transform.Position,targets[id],blend);
@@ -212,7 +219,18 @@ sealed class Play(PlotikGame game,Scene scene,Entity camera,Session session,Sea 
         if(game.Input.IsMouseButtonPressed(MouseButton.Left)){
             if(plan>=0)Act("build",plans[plan]);else Act("use");
         }
-        if(Click(Keys.I))inventory=!inventory;
+        if(Click(Keys.I)){inventory=!inventory;packIndex=0;}
+        if(inventory){
+            var keys=bag.EnumerateObject().Select(pair=>pair.Name).OrderBy(k=>k).ToArray();
+            if(keys.Length>0){
+                if(Click(Keys.Q))packIndex++;
+                packIndex%=keys.Length;
+                if(Click(Keys.O))Act("store",keys[packIndex]);
+                if(Click(Keys.U))Act("give",keys[packIndex]);
+            }
+            if(Click(Keys.L)&&state.TryGetProperty("chest",out var box)&&box.EnumerateObject().Any())
+                Act("fetch",box.EnumerateObject().First().Name);
+        }
         if(Click(Keys.Tab))craft=(craft+1)%tools.Length;
         if(Click(Keys.C))Act("craft",tools[craft]);
         if(Click(Keys.M))map=!map;
@@ -224,6 +242,11 @@ sealed class Play(PlotikGame game,Scene scene,Entity camera,Session session,Sea 
         sea.Update(camera.Transform.Position,now,F(state,"weather")==2);
         game.Window.Title=$"PLOTIK    /    {player.X:F0}, {player.Z:F0}    /    {F(state,"sun"):F1} h";
         if(photo)return;
+        if(F(me,"cast")>0){
+            float remaining=F(me,"cast")-now;
+            game.Panel(444,386,232,42,Ink);
+            game.Text(462,395,remaining<=0?T("F    Подсечь","F    Reel in"):$"F    {remaining:F1} s",.72f,Gold);
+        }
         game.Panel(16,16,580,80,Ink);
         game.Text(32,27,$"{T("Здоровье","Health")} {F(me,"hp"):F0}    {T("Еда","Food")} {F(me,"food"):F0}    {T("Вода","Water")} {F(me,"drink"):F0}    O2 {F(me,"air"):F0}    {F(me,"temp"):F1}°C",.67f,Mint);
         Hud(32,61,T("H Курс    G Якорь    V Вид    F Рыба    I Рюкзак    M Карта    F5","H Steer   G Anchor   V View   F Fish   I Pack   M Map   F5"));
@@ -237,8 +260,13 @@ sealed class Play(PlotikGame game,Scene scene,Entity camera,Session session,Sea 
         if(inventory){
             game.Panel(16,108,334,515,Ink);
             int y=105;
-            foreach(var kv in bag.EnumerateObject())Hud(20,y+=20,$"{Name(kv.Name)}   {kv.Value}");
-            Hud(20,y+35,T("1 Вода  2 Манго  3 Еда  4 Алоэ","1 Water  2 Fruit  3 Meal  4 Aloe"));
+            int ii=0;
+            foreach(var kv in bag.EnumerateObject().OrderBy(k=>k.Name))
+                Hud(32,y+=19,(ii++==packIndex?">  ":"   ")+Name(kv.Name)+"   "+kv.Value);
+            Hud(28,539,T("Q Выбор   U Отдать   O В сундук","Q Select   U Give   O Store"));
+            if(state.TryGetProperty("chest",out var chest)&&chest.EnumerateObject().Any())
+                Hud(28,566,T("L Взять   ","L Take   ")+Name(chest.EnumerateObject().First().Name));
+            Hud(28,592,T("1 Вода  2 Манго  3 Еда  4 Алоэ","1 Water  2 Fruit  3 Meal  4 Aloe"));
         }
         if(map){
             game.Panel(328,111,465,470,Ink);

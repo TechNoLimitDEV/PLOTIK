@@ -48,3 +48,47 @@ jobs:
           name: Windows
           path: dist/PLOTIK-Game-Windows-x64.zip
           retention-days: 1
+  prerelease:
+    if: github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Runtime
+          path: runtime
+      - uses: actions/download-artifact@v5
+        with:
+          name: Windows
+          path: dist
+      - name: Verify payload and run game tests
+        run: |
+          cp runtime/PLOTIK-* dist/
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          bash tests/check.sh
+          python3 tools/manifest.py "$(cat tools/alpha-version)"
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          unzip -tq PLOTIK-Game-Windows-x64.zip
+      - name: Publish early Windows Alpha and dedicated Linux server
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat tools/alpha-version)
+          [[ "$version" =~ ^0\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" --prerelease --title "ПЛОТИК / PLOTIK $version · Windows" --notes-file docs/alpha.md
+          gh release view "v$version" --json url,isPrerelease,assets --jq '[.url,.isPrerelease,(.assets[] | [.name,.size])]'
+      - name: Test live launcher install on disposable storage
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
+          timeout 240 godot --headless --path launcher --script res://test_live.gd 2>&1 | tee live.log
+          grep -q LIVE_INSTALL_OK live.log

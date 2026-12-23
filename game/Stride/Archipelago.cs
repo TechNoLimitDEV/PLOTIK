@@ -178,7 +178,69 @@ static class Archipelago
         if(kind=="sail")return Sail();
         if(kind=="trader")return Sailor();
         if(kind=="deck"||kind=="steel")return Deck(4);
-        if(kind=="beacon"||kind=="lamp")
+        if(kind=="shark")
+        {
+            m.Oval(new(0,-.4f,0),new(.38f,.37f,1.58f),0x466278,28);
+            m.Oval(new(0,-.525f,.04f),new(.338f,.274f,1.41f),0xbdced1,24);
+            m.Patch(9,8,(u,v)=>new(.018f*Sin(u*PI),-.13f+.55f*v,-.45f*v+.66f*(u-.5f)*(1-v)),(u,v)=>Tint(0x41576b),true);
+            m.Oval(new(0,-.4f,-1.45f),new(.062f,.56f,.2f),0x38596f);
+            m.Oval(new(0,-.49f,.12f),new(1.02f,.044f,.29f),0x426073);
+            foreach(float x in new[]{-.22f,.22f})m.Oval(new(x,-.34f,1.18f),new(.033f,.033f,.042f),0x162834);
+        }
+        else if(kind is "deer" or "boar")
+        {
+            bool deer=kind=="deer";
+            int coat=deer?0xbe7c45:0x5a3730;
+            m.Oval(new(0,.71f,0),new(.34f,.374f,.693f),coat,20);
+            m.Tube(new(0,.71f,.42f),new(0,deer?1.32f:.81f,.72f),.235f,.16f,coat);
+            m.Oval(new(0,deer?1.32f:.81f,.76f),new(.205f,.23f,.32f),coat,16);
+            m.Oval(new(0,deer?1.27f:.78f,1.03f),new(.133f,.09f,.12f),0x30292b);
+            foreach(float x in new[]{-.18f,.18f}){
+                m.Tube(new(x*.63f,deer?1.43f:.89f,.7f),new(x*1.48f,deer?1.65f:1.13f,.61f),.086f,.014f,coat);
+                foreach(float z in new[]{-.4f,.42f}){
+                    m.Tube(new(x,.66f,z),new(x,.09f,z),.11f,.051f,coat);
+                    m.Tube(new(x,.1f,z),new(x,.02f,z+.023f),.063f,.08f,0x42322b);
+                }
+                m.Oval(new(x,deer?1.364f:.856f,.879f),new(.027f,.032f,.028f),0x1d1b19);
+                if(deer)
+                {
+                    m.Tube(new(x*.56f,1.47f,.755f),new(x*1.35f,1.95f,.48f),.04f,.011f,0xdbc393);
+                    m.Tube(new(x,1.709f,.6f),new(x*2,1.86f,.69f),.026f,.009f,0xdbc393);
+                }
+            }
+        }
+        else if(kind=="wreck")
+        {
+            for(int i=0;i<10;i++)
+            foreach(float x in new[]{-1f,1f})m.Plank(new(x*(1+i*.083f),i*.25f,0),.19f,9.3f,.23f,Oak);
+            m.Tube(V.Zero,new(-1,5,0),.18f,.12f,Oak);
+            m.Plank(new(0,1.13f,0),3,.0f+7,.14f,0x715031);
+        }
+        else if(kind=="still"||kind=="motor")
+        {
+            m.Tube(V.Zero,Up*.77f,.41f,.39f,Iron,24);
+            for(int i=0;i<4;i++)m.Tube(Up*(.19f*i),Up*(.19f*i+.041f),.425f,.425f,i==3?Coral:0x72808b,20);
+            m.Tube(Up*.77f,Up*.79f,.38f,.38f,kind=="still"?0x52c8ca:0xd54d23);
+            m.Tube(new(.375f,.2f,0),new(.375f,1.03f,0),.062f,.062f,0xb98551);
+            m.Tube(new(.375f,1.03f,0),new(.18f,1.03f,0),.061f,.05f,0xb98551);
+        }
+        else if(kind=="net")
+        {
+            for(int i=0;i<13;i++){
+                float s=i*.14f-.84f;
+                m.Rope(new(s,.09f,-.87f),new(s,.09f,.87f),.05f,.012f,Cord,6);
+                m.Rope(new(-.87f,.09f,s),new(.87f,.09f,s),.05f,.012f,Cord,6);
+            }
+        }
+        else if(kind=="fire")
+        {
+            for(int i=0;i<10;i++){
+                V d=Rad(i*Tau/10);
+                m.Oval(d*.48f+Up*.11f,new(.16f,.12f,.16f),0x786960,10,.26f);
+                m.Tube(d*.24f,Up*m.R(.41f,.84f),.124f,.002f,i%2==0?0xffbe38:0xfd6819);
+            }
+        }
+        else if(kind=="beacon"||kind=="lamp")
         {
             float h=kind=="lamp"?1.8f:6;
             m.Tube(V.Zero,Up*h,.092f,.062f,Iron);

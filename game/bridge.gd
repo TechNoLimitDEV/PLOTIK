@@ -111,6 +111,7 @@ func _process(dt):
  var p=s.active[net.local]
  var t=s.target(p)
  var state={"me":p,"raft":s.w.raft,"time":s.w.time,"sun":s.w.sun,"weather":s.w.weather,"quests":s.w.quests.size(),"notice":info,"target":"" if t.is_empty() else t[2].k,"others":[]}
+ if not t.is_empty() and t[2].k=="box": state.chest=t[2].store
  if welcome:
   state.isles=s.w.isles
   state.seed=s.w.seed

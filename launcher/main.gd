@@ -35,7 +35,9 @@ var update_pending=false
 var smoke=false
 var test_local=false
 var archive_name
-var alive=false
+var host_input
+var name_input
+var room_input
 
 func l(a,b): return a if lang==0 else b
 func style(color,pad=14):
@@ -123,6 +125,18 @@ func _ready():
  autocheck.button_pressed=automatic
  autocheck.toggled.connect(func(x): automatic=x; save())
  checks.add_child(autocheck)
+ var crew=row(v)
+ for i in 3:
+  var edit=LineEdit.new()
+  edit.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+  edit.max_length=[24,120,48][i]
+  crew.add_child(edit)
+  if i==0: name_input=edit
+  if i==1: host_input=edit
+  if i==2: room_input=edit
+ room_input.secret=true
+ name_input.text=cfg.get_value("boot","nick","Skipper")
+ host_input.text=cfg.get_value("boot","address","127.0.0.1")
  news=txt(v,"",15,"7ce6ce")
  notes=TextEdit.new()
  notes.editable=false
@@ -147,6 +161,9 @@ func _ready():
 func save():
  var cfg=ConfigFile.new()
  for pair in [["folder",folder],["lang",lang],["safe",safe],["auto",automatic]]: cfg.set_value("boot",pair[0],pair[1])
+ if name_input:
+  cfg.set_value("boot","nick",name_input.text)
+  cfg.set_value("boot","address",host_input.text)
  cfg.save("user://settings.cfg")
 
 func read_current():
@@ -158,6 +175,11 @@ func read_current():
 func refresh():
  var busy=state in ["fetch","extract","check"]
  header.text=l("ПЛОТИК","PLOTIK")
+ name_input.placeholder_text=l("Имя","Name")
+ host_input.placeholder_text=l("IP друга","Host IP")
+ room_input.placeholder_text=l("Пароль игры","Room password")
+ name_input.tooltip_text=name_input.placeholder_text
+ host_input.tooltip_text=host_input.placeholder_text
  pathtext.text=folder
  pathtext.tooltip_text=folder
  choose.text=l("Папка","Folder")
@@ -246,7 +268,12 @@ func do_primary():
    return
   var args=["--","--ru" if lang==0 else "--en"]
   if safe: args=["--rendering-method","gl_compatibility","--","--safe","--ru" if lang==0 else "--en"]
+  save()
+  OS.set_environment("PLOTIK_NICK",name_input.text)
+  OS.set_environment("PLOTIK_IP",host_input.text.strip_edges())
+  OS.set_environment("PLOTIK_PASSWORD",room_input.text)
   var pid=OS.create_process(exe,args)
+  OS.unset_environment("PLOTIK_PASSWORD")
   if pid<0: fail("Launch")
   else: message.text=l("Игра запущена","Running")
 
