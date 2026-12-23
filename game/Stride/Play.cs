@@ -19,6 +19,9 @@ sealed class Play(Game game,Scene scene,Entity camera,Session session,Sea sea,Ma
     bool started,playing,inventory,map,third;
     float angle,pitch=-.24f,now,sendIn;
     string notice="";
+    int testFrames=0;
+    int shot=0;
+    bool photo=false;
     V focus;
     JsonElement state;
     JsonElement[] islands=[];
@@ -119,12 +122,46 @@ sealed class Play(Game game,Scene scene,Entity camera,Session session,Sea sea,Ma
         foreach(var (id,e) in objects)e.Transform.Position=V.Lerp(e.Transform.Position,targets[id],blend);
         angle+=game.Input.MouseDelta.X*2.35f+(Down(Keys.Right)?dt*1.6f:0)-(Down(Keys.Left)?dt*1.6f:0);
         pitch=Math.Clamp(pitch-game.Input.MouseDelta.Y*2.35f+(Down(Keys.Up)?dt:0)-(Down(Keys.Down)?dt:0),-1.42f,1.42f);
+        bool test=args.Contains("--playtest");
         if(Click(Keys.V))third=!third;
+        if(Click(Keys.F9))photo=!photo;
+        if(test){
+            testFrames++;
+            photo=true;
+            if(testFrames==2)Act("craft","rod");
+            if(testFrames==5)Act("save");
+            if(testFrames==8&&bag.TryGetProperty("rod",out _))shot=1;
+            if(testFrames==16)shot=2;
+            if(testFrames==24)shot=3;
+            if(testFrames==28){
+                if(!bag.TryGetProperty("rod",out _))throw new Exception("Craft not replicated");
+                Console.WriteLine("STRIDE_SESSION_OK");
+                game.Exit();
+            }
+            if(shot>0){
+                Console.WriteLine("CAPTURE "+new[]{"","deck","frame","shore"}[shot]);
+                Thread.Sleep(2100);
+                shot=0;
+            }
+        }
         if(third)Spawn("self","crew",focus,-angle,Archipelago.Sailor);
         else Remove("self");
         camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(-angle,pitch,0);
         camera.Transform.Position=focus+V.UnitY*1.54f+(third?new V(-Sin(angle)*4,1.1f,Cos(angle)*4):V.Zero);
         camera.Get<CameraComponent>().VerticalFieldOfView=Down(Keys.Z)&&bag.TryGetProperty("lens",out _)?22:69;
+        if(test){
+            if(testFrames<=8){
+                camera.Transform.Position=new(-.42f,2.38f,2.23f);
+                camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(.01f,-.175f,0);
+            } else if(testFrames<=16){
+                camera.Transform.Position=new(4.1f,3.8f,10.6f);
+                camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(.30f,-.125f,0);
+                camera.Get<CameraComponent>().VerticalFieldOfView=53;
+            } else {
+                camera.Transform.Position=new(7,3.65f,-28);
+                camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(.26f,.03f,0);
+            }
+        }
         sendIn-=dt;
         if(sendIn<=0){
             sendIn=1f/40;
@@ -154,6 +191,7 @@ sealed class Play(Game game,Scene scene,Entity camera,Session session,Sea sea,Ma
         now+=dt;
         sea.Update(camera.Transform.Position,now,F(state,"weather")==2);
         game.Window.Title=$"PLOTIK    /    {player.X:F0}, {player.Z:F0}    /    {F(state,"sun"):F1} h";
+        if(photo)return;
         Hud(20,18,$"HP {F(me,"hp"):F0}    Food {F(me,"food"):F0}    Water {F(me,"drink"):F0}    O2 {F(me,"air"):F0}    {F(me,"temp"):F1} C");
         Hud(20,40,$"[H] steer  [G] anchor  [V] view  [F] fish  [I] pack  [M] map   [F5] save");
         Hud(20,62,$"[E] {state.GetProperty("target")}    [B] {(plan<0?"build":plans[plan])}   [Tab] {tools[craft]}  [C] craft    {notice}");
