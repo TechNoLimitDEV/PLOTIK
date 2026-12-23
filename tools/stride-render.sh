@@ -5,7 +5,7 @@ export XDG_DATA_HOME="$(mktemp -d)"
 timeout 150 dotnet run --no-build -c Release --project game/Stride/Plotik.csproj -- --playtest --solo > stride.log 2>&1 &
 run=$!
 trap 'tail -100 stride.log' EXIT
-for shot in deck frame shore; do
+for shot in hud deck frame shore; do
  while kill -0 "$run" 2>/dev/null; do
   if grep -q "CAPTURE $shot" stride.log; then
    import -window root -trim +repage -quality 94 "$shot.jpg"

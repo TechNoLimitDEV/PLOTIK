@@ -12,6 +12,7 @@
     <StrideGraphicsApi Condition="'$(StrideGraphicsApi)'==''">Vulkan</StrideGraphicsApi>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="FONT-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Stride.Engine" Version="4.4.3" />
     <PackageReference Include="Stride.AssetCompiler" Version="4.4.3" IncludeAssets="build;buildTransitive" />
   </ItemGroup>

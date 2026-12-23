@@ -31,7 +31,7 @@ internal static class Program
             }
             throw new TimeoutException("World did not reply");
         }
-        using var game = new Game();
+        using var game = new PlotikGame();
         game.Script.AddTask(async () => {
             var pipeline = GraphicsCompositorHelper.CreateDefault(enablePostEffects:false, clearColor:new Color(116,198,231));
             game.SceneSystem.GraphicsCompositor = pipeline;

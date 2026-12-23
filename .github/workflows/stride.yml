@@ -41,7 +41,7 @@ jobs:
       - name: Save actual Stride frame on preview branch
         run: |
           mkdir "$RUNNER_TEMP/shots"
-          mv frame.jpg deck.jpg shore.jpg "$RUNNER_TEMP/shots/"
+          mv frame.jpg deck.jpg shore.jpg hud.jpg "$RUNNER_TEMP/shots/"
           if git ls-remote --exit-code origin refs/heads/stride-frames; then
             git fetch origin stride-frames
             git checkout -b stride-frames FETCH_HEAD
@@ -52,7 +52,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp "$RUNNER_TEMP/shots/"*.jpg .
-          git add frame.jpg shore.jpg deck.jpg
+          git add frame.jpg shore.jpg deck.jpg hud.jpg
           git diff --cached --quiet && exit 0
           git commit -m "Render Stride frame $GITHUB_SHA"
           git push origin HEAD:refs/heads/stride-frames
