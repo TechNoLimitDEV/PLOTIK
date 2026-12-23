@@ -130,6 +130,24 @@ func exercise():
   await capture("voyage")
   net.sim.w.sun=17.7
   await capture("evening")
+  hud.hide()
+  banner.hide()
+  net.sim.w.sun=17.15
+  pitch=-0.19
+  yaw=-0.15
+  await capture("sunset")
+  net.sim.w.sun=10.4
+  view.third=false
+  net.sim.coord(me(),Vector2(7,-47))
+  me().y=net.sim.ground(net.sim.pos(me()))
+  pitch=-0.08
+  yaw=-0.21
+  await capture("shore")
+  net.sim.coord(me(),Vector2(-7,-12))
+  me().y=-0.66
+  yaw=2.65
+  pitch=0.1
+  await capture("raft")
  inventory()
  await get_tree().process_frame
  plans()
