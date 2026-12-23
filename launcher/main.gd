@@ -33,6 +33,7 @@ var started=0
 var base_url=""
 var update_pending=false
 var smoke=false
+var test_local=false
 var archive_name
 var alive=false
 
@@ -134,6 +135,7 @@ func _ready():
  mark.position=Vector2(694,195)
  read_current()
  refresh()
+ if test_local: return
  if smoke:
   print("LAUNCHER_OK")
   get_tree().quit()

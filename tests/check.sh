@@ -19,3 +19,10 @@ grep -q GAME_OK smoke.log
 timeout 20 godot --headless --path launcher -- --smoke 2>&1 | tee launcher.log
 grep -q LAUNCHER_OK launcher.log
 ! grep -E 'ERROR:|SCRIPT ERROR' launcher.log || exit 1
+python3 tests/http_fixture.py >fixture.log 2>&1 &
+fixture=$!
+trap 'kill "$host" "$fixture" || true; cat host.log fixture.log' EXIT
+sleep 1
+timeout 30 godot --headless --path launcher --script res://test_install.gd 2>&1 | tee install.log
+grep -q INSTALL_RESUME_REPAIR_ROLLBACK_OK install.log
+! grep -E 'ERROR:|SCRIPT ERROR' install.log || exit 1
