@@ -40,8 +40,8 @@ public sealed class Surface(int seed = 197)
             Vertices.Add(new(p,normal,paint(u,v)));
             if(i==w||j==h)continue;
             int k=offset+j*(w+1)+i,l=k+w+1;
-            Triangles.AddRange([k,k+1,l,l,k+1,l+1]);
-            if(both) Triangles.AddRange([k,l,k+1,l,l+1,k+1]);
+            Triangles.AddRange([k,l,k+1,l,l+1,k+1]);
+            if(both) Triangles.AddRange([k,k+1,l,l,k+1,l+1]);
         }
     }
     public void Tube(V a,V b,float r,float end,int col,int count=10)

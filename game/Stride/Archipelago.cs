@@ -7,7 +7,7 @@ namespace Plotik;
 static class Archipelago
 {
     static readonly int[] Timber=[0xb96a38,0xc17b48,0xb87743,0xcf955f,0xae6b40,0xc78850];
-    const int Cord=0xc99758, Oak=0x87512c, Canvas=0xffebc5, Coral=0xe34f32, Iron=0x354956;
+    const int Cord=0xc99758, Oak=0x87512c, Canvas=0xf3d8ad, Coral=0xe34f32, Iron=0x354956;
     public static Surface Deck(int seed)
     {
         var m=new Surface(seed);
@@ -40,10 +40,10 @@ static class Archipelago
             float bow=Sin(PI*u)*Sin(PI*v);
             return new V((u-.5f)*(3.45f-1.6f*v)+.26f*v,1.22f+3.02f*v+.16f*u-.125f*Sin(PI*u),.128f+.68f*bow+.064f*Sin(PI*v)+.018f*Sin(Tau*u*7)*Sin(PI*v));
         }
-        m.Patch(56,48,SailPoint,(u,v)=>{
+        m.Patch(162,122,SailPoint,(u,v)=>{
             float x=u-.5f,y=v-.55f;
             float radius=Sqrt(x*x+y*y*1.35f);
-            bool line=Abs(radius-.177f)<.024f || (radius<.14f&&Abs(x*.56f+y)<.037f);
+            bool line=Abs(radius-.177f)<.024f || (radius<.14f&&Abs(x*.28f+y)<.029f);
             int c=line||v<.077f||v>.92f?Coral:Canvas;
             if(u<.019f||u>.981f)c=Oak;
             return Tint(c,.89f+.09f*Sin(u*7*PI)+.028f*Sin(v*47));
@@ -142,10 +142,41 @@ static class Archipelago
         }
         return m;
     }
+    public static Surface Sailor()
+    {
+        var m=new Surface();
+        int skin=0xb06d46,hair=0x39271e,coat=0x1e7783;
+        foreach(float side in new[]{-1f,1f}){
+            float x=side*.128f;
+            m.Oval(new(x,.073f,-.044f),new(.105f,.084f,.185f),0x6a4833);
+            m.Tube(new(x,.11f,0),new(x,.5f,-.012f),.071f,.098f,0x35485a);
+            m.Tube(new(x,.47f,-.012f),new(x,.89f,0),.099f,.129f,0x39495a);
+            m.Tube(new(side*.234f,1.31f,0),new(side*.313f,1.025f,.02f),.103f,.082f,coat);
+            m.Tube(new(side*.313f,1.04f,.02f),new(side*.34f,.78f,-.074f),.079f,.047f,skin);
+            m.Oval(new(side*.34f,.739f,-.09f),new(.062f,.086f,.061f),skin);
+        }
+        m.Oval(new(0,1.12f,0),new(.279f,.398f,.181f),coat,22);
+        m.Tube(Up*1.35f,Up*1.53f,.104f,.105f,skin);
+        m.Oval(new(0,1.6f,0),new(.174f,.207f,.177f),skin,24);
+        m.Oval(new(0,1.705f,.026f),new(.184f,.14f,.181f),hair,24,.059f);
+        for(int j=0;j<12;j++)m.Oval(new(0,1.659f,.02f)+Rad(j*.29f)*.151f,new(.05f,.097f,.054f),hair);
+        foreach(float x in new[]{-.065f,.065f}){
+            m.Oval(new(x,1.606f,-.161f),new(.028f,.018f,.012f),0xffead1);
+            m.Oval(new(x,1.605f,-.171f),new(.011f,.013f,.009f),hair);
+            m.Tube(new(x-.03f,1.644f,-.155f),new(x+.03f,1.647f,-.155f),.009f,.01f,hair);
+        }
+        m.Oval(new(0,1.566f,-.171f),new(.022f,.028f,.026f),skin);
+        m.Tube(Up*1.38f,Up*1.445f,.165f,.179f,Coral);
+        m.Plank(new(0,1.136f,.19f),.34f,.183f,.417f,0x95602e);
+        foreach(float x in new[]{-.126f,.126f})m.Plank(new(x,1.14f,.199f),.034f,.19f,.424f,0x533926);
+        m.Tube(new(-.23f,1.36f,.187f),new(.23f,1.36f,.187f),.076f,.076f,0xe2be7e);
+        return m;
+    }
     public static Surface Prop(string kind)
     {
         var m=new Surface();
         if(kind=="sail")return Sail();
+        if(kind=="trader")return Sailor();
         if(kind=="deck"||kind=="steel")return Deck(4);
         if(kind=="beacon"||kind=="lamp")
         {

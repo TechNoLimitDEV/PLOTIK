@@ -32,14 +32,14 @@ sealed class Sea
         scene.Entities.Add(Ocean);
         var sky=new Surface();
         sky.Patch(144,48,(u,v)=>Rad(Tau*u)*Cos(v*1.62f-.06f)*760+Up*Sin(v*1.62f-.06f)*760,
-          (u,v)=>Color.Lerp(Tint(0xffefd1),Tint(0x2989cd),Math.Clamp(Pow(v,.55f)*1.3f,0,1)),true);
+          (u,v)=>Color.Lerp(Tint(0x98bcd2),Tint(0x1d699e),Math.Clamp(Pow(v,.55f)*1.3f,0,1)),true);
         for(int i=0;i<48;i++)
         {
             var a=Rad(i*2.39f)*sky.R(310,510)+Up*sky.R(38,147);
             for(int j=0;j<6;j++)
             {
                 float r=sky.R(12,40);
-                sky.Oval(a+V.UnitX*(j-3)*20+Up*sky.R(-5,5),new(r*1.33f,r*.52f,r),0xfff9e9,16,.14f);
+                sky.Oval(a+V.UnitX*(j-3)*20+Up*sky.R(-5,5),new(r*1.33f,r*.52f,r),0xccccbf,16,.14f);
             }
         }
         Sky=new Entity("Trade clouds"){new ModelComponent(sky.Bake(g,Paint(g))){IsShadowCaster=false}};
@@ -63,9 +63,9 @@ sealed class Sea
                 var dir=V.Normalize(eye-(q+offset));
                 float fresnel=Pow(1-Math.Clamp(V.Dot(dir,normal),0,1),4);
                 float shine=Pow(Math.Max(0,V.Dot(normal,V.Normalize(dir+new V(-.62f,.43f,-.656f)))),185);
-                float foam=Math.Clamp((q.Y/amp-.216f)*12,0,1);
-                var color=Color.Lerp(Tint(0x075678),Tint(0x1bcbbb),Math.Clamp(.43f+q.Y+.12f*c+.09f*d,0,1));
-                color=Color.Lerp(color,Tint(0xb1e5eb),.68f*fresnel);
+                float foam=Math.Clamp((q.Y/amp-.262f)*12,0,1);
+                var color=Color.Lerp(Tint(0x05355c),Tint(0x139792),Math.Clamp(.43f+q.Y+.12f*c+.09f*d,0,1));
+                color=Color.Lerp(color,Tint(0x548cae),.49f*fresnel);
                 data[i]=new(q,normal,Color.Lerp(color,Tint(0xfff7db),Math.Clamp(shine+foam,0,1)));
             }
         });
