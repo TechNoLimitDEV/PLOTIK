@@ -40,8 +40,10 @@ func setup(world,level):
  env.sky.sky_material=clouds
  env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  env.reflected_light_source=Environment.REFLECTION_SOURCE_DISABLED
- env.tonemap_mode=Environment.TONE_MAPPER_FILMIC
- env.tonemap_exposure=1.27
+ env.tonemap_mode=Environment.TONE_MAPPER_ACES
+ env.tonemap_exposure=0.76
+ env.tonemap_white=4.0
+ env.fog_sky_affect=0.1
  env.fog_enabled=true
  sea.shader=preload("res://ocean.gdshader")
  sea.set_shader_parameter("detail",1.0 if quality>=1 else 0.0)
@@ -213,13 +215,13 @@ func atmosphere(t):
  sun.position=dir*100
  sun.look_at(Vector3.ZERO)
  sun.light_color=Color.WHITE.lerp(Color("ff9754"),dusk)
- sun.light_energy=day*(1.55-storm)
+ sun.light_energy=day*(0.88-0.65*storm)
  if storm and fmod(t,19)<0.12: sun.light_energy=4.5
  env.ambient_light_color=Color("668ed4").lerp(Color("fff3db"),day)
- env.ambient_light_energy=0.39+day*0.38
+ env.ambient_light_energy=0.24+day*0.17
  under=cam.position.y<sim.wave(Vector2(cam.position.x,cam.position.z))
  env.fog_light_color=Color("087d87") if under else horizon
- env.fog_density=0.105 if under else ([0.002,0.009,0.018,0.036][int(w.weather)])
+ env.fog_density=0.105 if under else ([0.0016,0.009,0.018,0.036][int(w.weather)])
  rain.position=cam.position+Vector3.UP*8
  rain.emitting=w.weather in [1,2] and not under
  ocean.position=Vector3(round(cam.position.x/10)*10,0,round(cam.position.z/10)*10)

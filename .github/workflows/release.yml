@@ -1,0 +1,84 @@
+name: PLOTIK Alpha
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml', 'tools/package.sh', 'tools/alpha-version']
+concurrency: plotik-alpha
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          bash tests/check.sh
+  package:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash tools/package.sh "$(cat tools/alpha-version)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/*
+          compression-level: 0
+          retention-days: 1
+  native:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: Windows-x64
+          - os: macos-15
+            target: macOS-ARM64
+          - os: macos-15-intel
+            target: macOS-Intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: packages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/native.py ${{ matrix.target }}
+  publish:
+    needs: [verify,native]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: packages
+          path: dist
+      - name: Check release payload and Linux server
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          chmod +x PLOTIK-Dedicated-Server
+          timeout 25 ./PLOTIK-Dedicated-Server --headless -- --server --smoke | tee ../dedicated.log
+          grep -q PLOTIK_READY ../dedicated.log
+      - name: Publish prerelease only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat tools/alpha-version)
+          [[ "$version" =~ ^0\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]
+          gh release create "v$version" dist/* --target "$GITHUB_SHA" --prerelease --title "ПЛОТИК / PLOTIK $version" --notes-file docs/alpha.md
+          gh release view "v$version" --json url,isPrerelease,assets --jq '[.url,.isPrerelease,(.assets[] | [.name,.size])]'

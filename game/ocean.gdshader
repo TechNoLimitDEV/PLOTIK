@@ -28,9 +28,9 @@ void fragment(){
  float sparkle=pow(max(0.,dot(ref,sun_dir)),320.);
  float streak=pow(max(0.,dot(ref,sun_dir)),18.);
  float foam=smoothstep(.22,.27,wp.y/amplitude+rip.x*.26);
- vec3 pool=mix(vec3(.008,.21,.27),vec3(.025,.55,.53),smoothstep(-.2,.35,wp.y+sin(p.y*.12)*.09));
+ vec3 pool=mix(vec3(.006,.17,.265),vec3(.025,.42,.49),smoothstep(-.2,.35,wp.y+sin(p.y*.12)*.09));
  vec3 sky=mix(tint,vec3(.10,.39,.61),clamp(ref.y*1.8,0.,1.));
- ALBEDO=mix(pool,sky,.18+.78*fres)+vec3(foam*.38);
+ ALBEDO=mix(pool,sky,.18+.78*fres)+vec3(foam*.26);
  ROUGHNESS=.24;
  METALLIC=.12;
  EMISSION=(vec3(1.,.80,.48)*(sparkle*1.8+streak*.13)+tint*.08)*max(sun_dir.y,0.);

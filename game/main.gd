@@ -47,7 +47,7 @@ func item(k): return W.ITEMS.get(k,[k,k])[int(opt.lang)]
 func _ready():
  add_child(net)
  var args=OS.get_cmdline_user_args()
- dedicated="--server" in args
+ dedicated="--server" in args or OS.get_executable_path().get_file()=="PLOTIK-Dedicated-Server"
  get_tree().auto_accept_quit=false
  if dedicated:
   net.slot=1
@@ -79,6 +79,9 @@ func _ready():
  if "--ru" in args: opt.lang=0
  if "--capture" in args: demo="menu"
  if "--smoke" in args: demo="smoke"
+ if "--probe" in args:
+  call_deferred("probe")
+  return
  apply()
  net.entered.connect(enter)
  net.notice.connect(notify)
@@ -100,7 +103,7 @@ func _ready():
  overlay.layer=5
  add_child(overlay)
  overlay.add_child(banner)
- banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+ banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
  banner.grow_horizontal=Control.GROW_DIRECTION_BOTH
  banner.position.y=86
  style_text(banner,19,GOLD)
@@ -137,7 +140,9 @@ func exercise():
  await get_tree().process_frame
  resume()
  net.slot=997
- if not net.sim.save_slot(997): get_tree().quit(1)
+ if not net.sim.save_slot(997):
+  get_tree().quit(1)
+  return
  print("GAME_OK")
  shutdown()
 
@@ -483,7 +488,7 @@ func enter():
  vitals.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
  vitals.position=Vector2(22,get_viewport().get_visible_rect().size.y-95)
  prompt=label(hud,"",17)
- prompt.set_anchors_preset(Control.PRESET_CENTER)
+ prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
  prompt.grow_horizontal=Control.GROW_DIRECTION_BOTH
  prompt.position.y+=75
  feed=label(hud,"",16)
@@ -706,3 +711,27 @@ func _process(dt):
  prompt.visible=prompt.text!=""
  feed.text="\n".join(messages)
  feed.visible=chat_time>0
+
+func probe():
+ net.secret=Crypto.new().generate_random_bytes(32).hex_encode()
+ net.nick="Probe"
+ net.password=OS.get_environment("PLOTIK_PASSWORD")
+ net.dropped.connect(func(_r): get_tree().quit(4))
+ if not net.connect_to("127.0.0.1"):
+  get_tree().quit(5)
+  return
+ await net.entered
+ net.action("craft","rod")
+ await get_tree().create_timer(1.0).timeout
+ if not me().bag.has("rod"):
+  get_tree().quit(6)
+  return
+ net.stop()
+ await get_tree().create_timer(1.0).timeout
+ net.connect_to("127.0.0.1")
+ await net.entered
+ if not me().bag.has("rod"):
+  get_tree().quit(7)
+  return
+ print("NATIVE_REJOIN_OK")
+ shutdown()
