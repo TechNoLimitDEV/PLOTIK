@@ -147,8 +147,14 @@ func replicate(id,full=false):
  for k in ["sun","time","weather","wind","raft","quests","parts","lost"]: data[k]=sim.w[k]
  data.loot=stuff
  var packet=var_to_bytes([seq,data,people,fauna])
- if full: initial.rpc_id(id,packet.compress(FileAccess.COMPRESSION_ZSTD))
- else: snapshot.rpc_id(id,packet.compress(FileAccess.COMPRESSION_ZSTD))
+ if full: initial.rpc_id(id,packet.compress(FileAccess.COMPRESSION_DEFLATE))
+ elif seq%5==0: refresh.rpc_id(id,packet.compress(FileAccess.COMPRESSION_DEFLATE))
+ else:
+  data.erase("parts")
+  data.erase("loot")
+  packet=var_to_bytes([seq,data,people,fauna])
+  if packet.size()>50000: return
+  snapshot.rpc_id(id,packet.compress(FileAccess.COMPRESSION_DEFLATE))
 
 @rpc("authority","call_remote","reliable")
 func initial(packet:PackedByteArray):
@@ -162,8 +168,17 @@ func initial(packet:PackedByteArray):
 func snapshot(packet:PackedByteArray):
  if role=="client": receive(packet)
 
+@rpc("authority","call_remote","reliable")
+func refresh(packet:PackedByteArray):
+ if role=="client":
+  var state=bytes_to_var(packet.decompress_dynamic(4194304,FileAccess.COMPRESSION_DEFLATE))
+  if state is Array and state.size()==4:
+   sim.w.parts=state[1].parts
+   sim.w.loot=state[1].loot
+   receive(packet)
+
 func receive(packet):
- var frames=bytes_to_var(packet.decompress_dynamic(4194304,FileAccess.COMPRESSION_ZSTD))
+ var frames=bytes_to_var(packet.decompress_dynamic(4194304,FileAccess.COMPRESSION_DEFLATE))
  if not frames is Array or frames.size()!=4 or frames[0]<=applied: return
  applied=frames[0]
  sim.w.merge(frames[1],true)

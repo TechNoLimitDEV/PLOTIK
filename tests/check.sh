@@ -10,3 +10,6 @@ sleep 2
 timeout 15 godot --headless --path game --script res://test_link.gd 2>&1 | tee client.log
 grep -q REJOIN_OK client.log
 ! grep -E 'ERROR:|SCRIPT ERROR' host.log client.log || exit 1
+timeout 25 godot --headless --path game --script res://test_view.gd 2>&1 | tee view.log
+grep -q VIEW_OK view.log
+! grep -E 'ERROR:|SCRIPT ERROR' view.log || exit 1
