@@ -1,0 +1,31 @@
+name: Portable builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portable.yml', 'tools/portable.sh']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash tools/portable.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLOTIK-Alpha-portable
+          path: dist/*
+          compression-level: 1
+          retention-days: 1
+  windows:
+    needs: export
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: PLOTIK-Alpha-portable
+      - run: python tools/native.py Windows-x64
