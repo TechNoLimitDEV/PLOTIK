@@ -1,0 +1,64 @@
+name: Desktop Alpha
+on:
+  workflow_dispatch:
+    inputs:
+      apple_run:
+        description: Verified macOS ZIP build ID
+        required: true
+      win_run:
+        description: Windows build ID
+        required: true
+      runtime_run:
+        description: Launcher and dedicated server build ID
+        required: true
+  push:
+    branches: [main]
+    paths: ['.github/workflows/desktop.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: macOS-ZIP
+          path: apple
+          run-id: ${{ inputs.apple_run || '51298762331' }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: Runtime
+          path: runtime
+          run-id: ${{ inputs.runtime_run || '51298239612' }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: Windows-zip
+          path: win
+          run-id: ${{ inputs.win_run || '51299216221' }}
+          github-token: ${{ github.token }}
+      - name: Verify simulation, bridge and updater
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          bash tests/check.sh
+      - name: Assemble and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/combine.sh
+      - name: Test live installer
+        run: |
+          export XDG_DATA_HOME="$(mktemp -d)"
+          timeout 240 godot --headless --path launcher --script res://test_live.gd 2>&1 | tee live.log
+          grep -q LIVE_INSTALL_OK live.log
