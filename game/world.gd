@@ -460,7 +460,7 @@ func read_file(path):
  var f=FileAccess.open(path,FileAccess.READ)
  if not f: return null
  var digest=f.get_line()
- var raw=f.get_as_text()
+ var raw=f.get_buffer(f.get_length()-f.get_position()).get_string_from_utf8()
  if digest!=raw.sha256_text(): return null
  var data=JSON.parse_string(raw)
  if not data is Dictionary or not data.get("world") is Dictionary or not data.get("players") is Dictionary: return null
