@@ -1,0 +1,26 @@
+name: Live launcher verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['launcher/test_live.gd', '.github/workflows/install.yml']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          for platform in Windows-x64 macOS-Intel macOS-ARM64; do
+            export XDG_DATA_HOME="$(mktemp -d)"
+            timeout 200 godot --headless --path launcher --script res://test_live.gd -- "$platform" 2>&1 | tee live.log
+            grep -q LIVE_INSTALL_OK live.log
+          done

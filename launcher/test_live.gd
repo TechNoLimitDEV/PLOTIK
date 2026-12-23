@@ -4,7 +4,9 @@ var app=preload("res://main.gd").new()
 func _initialize():
  call_deferred("test")
 func test():
- app.platform="Windows-x64"
+ var args=OS.get_cmdline_user_args()
+ app.platform=args[0] if not args.is_empty() else "Windows-x64"
+ print("Platform ",app.platform)
  root.add_child(app)
  while app.state!="idle": await process_frame
  if app.release.is_empty():
