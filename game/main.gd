@@ -7,8 +7,8 @@ const GOLD="ffbd6a"
 var net=Net.new()
 var view
 var sound
-var ui=CanvasLayer.new()
-var hud=CanvasLayer.new()
+var ui: CanvasLayer
+var hud: CanvasLayer
 var root
 var card
 var banner
@@ -101,6 +101,8 @@ func _ready():
   notify(reason))
  sound=preload("res://sound.gd").new()
  add_child(sound)
+ hud=CanvasLayer.new()
+ ui=CanvasLayer.new()
  add_child(hud)
  add_child(ui)
  ui.layer=3

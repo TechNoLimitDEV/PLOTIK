@@ -164,9 +164,9 @@ func refresh():
  safecheck.text=l("Безопасный режим","Safe mode")
  autocheck.text=l("Автообновление","Auto-update")
  primary.text=l("Установить","Install") if old.is_empty() else l("Играть","Play")
- primary.disabled=busy or (old.is_empty() and release.is_empty())
+ primary.disabled=busy or paused or (old.is_empty() and release.is_empty())
  verify.text=l("Восстановить","Repair")
- verify.disabled=busy or release.is_empty()
+ verify.disabled=busy or paused or release.is_empty()
  pause.text=l("Продолжить","Resume") if paused else l("Пауза","Pause")
  pause.disabled=state!="fetch" and not paused
  choose.disabled=busy or paused
@@ -238,7 +238,10 @@ func do_primary():
  if old.is_empty(): install()
  else:
   var exe=folder+"/"+old.dir+"/"+old.exe
-  if FileAccess.get_sha256(exe)!=old.files[old.exe]:
+  if safe:
+   for candidate in ["PlotikRules.exe","PLOTIK.app/Contents/MacOS/PlotikRules"]:
+    if old.files.has(candidate): exe=folder+"/"+old.dir+"/"+candidate
+  if not intact(folder+"/"+old.dir,old):
    fail("SHA-256")
    return
   var args=["--","--ru" if lang==0 else "--en"]
@@ -372,9 +375,11 @@ func unpack():
   fail("Integrity")
   return
  if OS.get_name()!="Windows":
-  if OS.execute("/bin/chmod",["755",dest+"/"+release.exe])!=0:
-   fail("chmod")
-   return
+  for k in release.files:
+   if k==release.exe or k.ends_with("/PlotikRules") or k.ends_with(".dylib"):
+    if OS.execute("/bin/chmod",["755",dest+"/"+k])!=0:
+     fail("chmod")
+     return
  var target=folder+"/plotik-install.json"
  var pointer=FileAccess.open(target+".tmp",FileAccess.WRITE)
  if not pointer:
