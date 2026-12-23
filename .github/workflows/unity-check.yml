@@ -1,0 +1,26 @@
+name: Unity API and rules
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['game/Unity/**','tools/unity-refs.sh','tools/API.csproj','.github/workflows/unity-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check optional GameCI configuration
+        env:
+          LICENSE_CONFIGURED: ${{ secrets.UNITY_LICENSE != '' }}
+        run: echo "GameCI activation configured = $LICENSE_CONFIGURED"
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: .unity-refs
+          key: unity-refs-v1-${{ hashFiles('game/Unity/ProjectSettings/ProjectVersion.txt') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: bash tools/unity-refs.sh
+      - run: dotnet build tools/API.csproj -c Release

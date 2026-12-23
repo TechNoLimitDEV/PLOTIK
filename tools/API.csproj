@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <DefineConstants>UNITY_EDITOR;UNITY_EDITOR_LINUX;UNITY_STANDALONE_LINUX</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../game/Unity/Assets/**/*.cs" />
+    <Reference Include="../.unity-refs/**/UnityEngine/*.dll" />
+    <Reference Include="../.unity-refs/**/UnityEditor*.dll" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>
