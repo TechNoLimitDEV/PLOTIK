@@ -9,3 +9,12 @@ __pycache__/
 *.exe
 *.dmg
 *.app/
+bin/
+obj/
+bundle/
+apple/
+runtime/
+.vs/
+.idea/
+*.tpz
+*.user

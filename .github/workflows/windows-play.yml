@@ -1,0 +1,32 @@
+name: Windows release playtest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-play.yml']
+permissions:
+  contents: read
+jobs:
+  play:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch and verify published client
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = Get-Content tools/alpha-version
+          gh release download "v$version" --pattern "PLOTIK-Game-Windows-x64.zip" --pattern "manifest.json"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $client = (Get-Content manifest.json -Raw | ConvertFrom-Json).platforms.'Windows-x64'
+          if ((Get-FileHash $client.name -Algorithm SHA256).Hash -ne $client.sha256) { throw 'Checksum mismatch' }
+          python -m zipfile -e $client.name bundle
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./bundle/Plotik.exe --rules-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Start published Stride executable, enter a world and craft
+        run: |
+          ./bundle/Plotik.exe --solo --playtest 2>&1 | Tee-Object session.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (!(Select-String -Path session.log -Pattern 'STRIDE_SESSION_OK')) { throw 'Game session did not finish' }

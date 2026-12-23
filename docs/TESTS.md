@@ -8,7 +8,8 @@
 | ENet host and separate client, movement, action, reconnect and inventory | [Passed, Linux loopback](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51298239553) |
 | Launcher pause, resume, damaged files and invalid SHA, disposable HTTP fixture | [Passed, Linux](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51298239553) |
 | Stride + live local simulation, crafting and GPU frame capture | [Passed, Linux software Vulkan](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51298239798) |
-| Windows x64 ↔ Windows x64 | [Earlier Alpha build on one Windows runner](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51296940716). Two packaged rules processes. A separate machine, graphical joining and WAN were not tested. |
+| Windows x64 ↔ Windows x64 | [Alpha client on one Windows Server 2022 runner](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51299216221). Standalone C# client exercised the rules process. Two packaged rules processes tested local ENet and reconnect. A separate machine, graphical joining and WAN were not tested. |
+| Intel & ARM64 archives | [Linux cross-build](https://github.com/TechNoLimitDEV/PLOTIK/actions/runs/51298762331). Checked Mach-O architecture, local signature bundle records and ZIP integrity. Mac execution pending. |
 | Windows ↔ macOS Intel | Pending |
 | Windows ↔ Apple Silicon | Pending |
 | macOS Intel ↔ Apple Silicon | Pending |
