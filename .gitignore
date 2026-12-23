@@ -1,0 +1,11 @@
+.godot/
+*.tmp
+*.log
+.DS_Store
+build/
+dist/
+__pycache__/
+*.pck
+*.exe
+*.dmg
+*.app/
