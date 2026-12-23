@@ -13,3 +13,6 @@ grep -q REJOIN_OK client.log
 timeout 25 godot --headless --path game --script res://test_view.gd 2>&1 | tee view.log
 grep -q VIEW_OK view.log
 ! grep -E 'ERROR:|SCRIPT ERROR' view.log || exit 1
+timeout 45 godot --headless --path game -- --smoke 2>&1 | tee smoke.log
+grep -q GAME_OK smoke.log
+! grep -E 'ERROR:|SCRIPT ERROR' smoke.log || exit 1

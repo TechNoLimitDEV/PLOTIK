@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install official Godot 4.5.1
         run: |
           base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
