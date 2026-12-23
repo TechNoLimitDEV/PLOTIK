@@ -16,3 +16,6 @@ grep -q VIEW_OK view.log
 timeout 45 godot --headless --path game -- --smoke 2>&1 | tee smoke.log
 grep -q GAME_OK smoke.log
 ! grep -E 'ERROR:|SCRIPT ERROR' smoke.log || exit 1
+timeout 20 godot --headless --path launcher -- --smoke 2>&1 | tee launcher.log
+grep -q LAUNCHER_OK launcher.log
+! grep -E 'ERROR:|SCRIPT ERROR' launcher.log || exit 1
