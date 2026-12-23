@@ -1,0 +1,38 @@
+name: Bake PLOTIK materials and hulls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['assets/*.py', 'assets/palette.txt','.github/workflows/shipyard.yml']
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install numpy==2.3.5 scipy==1.16.3 pillow==12.0.0
+          python assets/surfaces.py
+          python assets/shipyard.py
+          python assets/fittings.py
+          cp assets/palette.txt game/Unity/Assets/Resources/
+          mkdir -p "$RUNNER_TEMP/art"
+          cp -r game/Unity/Assets/Resources/{Materials,Ships,palette.txt} "$RUNNER_TEMP/art/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/shipyard; then
+            git fetch origin shipyard
+            git checkout -b shipyard FETCH_HEAD
+          else
+            git checkout --orphan shipyard
+            git rm -rf --cached .
+          fi
+          cp -r "$RUNNER_TEMP/art/"* .
+          git add Materials Ships palette.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "Bake physical assets for $GITHUB_SHA"
+          git push origin HEAD:refs/heads/shipyard
