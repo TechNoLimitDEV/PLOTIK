@@ -1,0 +1,54 @@
+name: Windows cross-build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows-cross.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: stride-4.4.3-linux-sdk10
+      - run: |
+          bash tools/stride-restore.sh
+          python3 tools/stride-build.py -r win-x64 --self-contained -p:PlatformTarget=AnyCPU
+          dotnet publish game/Stride/Plotik.csproj -c Release -r win-x64 --self-contained --no-build -p:PlatformTarget=AnyCPU -o bundle
+          test -d bundle/data || cp -r game/Stride/bin/Release/net10.0/win-x64/data bundle/
+          file bundle/Plotik.exe
+          bash tools/portable.sh
+          cp dist/PlotikRules.exe bundle/
+          (cd bundle; zip -qr ../dist/PLOTIK-Game-Windows-x64.zip .)
+          unzip -tq dist/PLOTIK-Game-Windows-x64.zip
+          python3 tools/manifest.py "$(cat tools/alpha-version)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows-zip
+          path: |
+            dist/PLOTIK-*
+            dist/manifest.json
+            dist/SHA256SUMS.txt
+          retention-days: 1
+  native:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: Windows-zip
+          path: dist
+      - run: |
+          python -m zipfile -e dist/PLOTIK-Game-Windows-x64.zip bundle
+          python tools/native.py Windows-x64
