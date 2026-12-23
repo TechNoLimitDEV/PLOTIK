@@ -1,0 +1,25 @@
+name: Godot validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Godot 4.5.1
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          sudo install Godot_v4.5.1-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+      - name: Validate projects and simulate multiplayer
+        if: hashFiles('tests/check.sh') != ''
+        run: bash tests/check.sh
