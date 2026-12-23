@@ -1,5 +1,5 @@
 extends Node
-# Private loopback transport from the packaged rules process to its Stride window.
+# Private loopback transport from the packaged rules process to its desktop window.
 # Only this process holds world state, inventory authority and the ENet session.
 var socket=StreamPeerTCP.new()
 var net
@@ -16,6 +16,8 @@ var language=0
 var connected=false
 var last_save=0
 var joining=false
+var preview_kind=""
+var rotation=0
 
 func begin(session):
  net=session
@@ -57,6 +59,8 @@ func handle(cmd):
   return
  if cmd.has("start") and not started and not joining:
   net.slot=clampi(int(cmd.get("slot",1)),1,5)
+  if cmd.has("password"): net.password=str(cmd.password).left(64)
+  if cmd.has("nick"): net.nick=str(cmd.nick).left(24)
   if cmd.start=="client":
    joining=net.connect_to(cmd.get("ip","127.0.0.1"))
    if not joining: tell("lost")
@@ -72,6 +76,9 @@ func handle(cmd):
    if not net.host(cmd.start=="host"): tell("lost")
   return
  if not started: return
+ if cmd.has("preview"):
+  preview_kind=str(cmd.preview)
+  rotation=clampi(int(cmd.get("rot",0)),0,3)
  if cmd.has("move"): net.control(cmd.move)
  if cmd.has("act"):
   if cmd.act=="save":
@@ -112,7 +119,14 @@ func _process(dt):
  var t=s.target(p)
  var state={"me":p,"raft":s.w.raft,"time":s.w.time,"sun":s.w.sun,"weather":s.w.weather,"quests":s.w.quests.size(),"notice":info,"target":"" if t.is_empty() else t[2].k,"others":[]}
  if not t.is_empty() and t[2].k=="box": state.chest=t[2].store
+ if s.PLANS.has(preview_kind):
+  var plan=s.preview(p,preview_kind,rotation)
+  var u=plan.point
+  state.ghost=[preview_kind,u.x,s.wave(s.pos(s.w.raft))+.55 if plan.sea else s.ground(u),u.y,rotation,plan.ok]
  if welcome:
+  state.items=s.ITEMS
+  state.plans=s.PLANS
+  state.craft=s.CRAFT
   state.isles=s.w.isles
   state.seed=s.w.seed
   welcome=false
@@ -132,6 +146,6 @@ func _process(dt):
     var y=s.ground(u)
     if sea: y=s.wave(s.pos(s.w.raft))+.55
     elif o.get("isle",0)<0 or o.k=="shark": y=s.wave(u)
-    state.props.append([str(k),o.k,u.x,y,u.y,o.get("rot",0),sea])
+    state.props.append([str(k),o.k,u.x,y,u.y,o.get("rot",0),sea,o.get("angle",0),o.get("isle",0)])
  tick_id+=1
  if not send_frame(state): stop()

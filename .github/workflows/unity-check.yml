@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['game/Unity/**','tools/unity-refs.sh','tools/API.csproj','.github/workflows/unity-check.yml']
+    paths: ['game/bridge.gd','tests/Unity/**','game/Unity/**','tools/unity-refs.sh','tools/API.csproj','.github/workflows/unity-check.yml']
 permissions:
   contents: read
 jobs:
@@ -24,3 +24,15 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: bash tools/unity-refs.sh
       - run: dotnet build tools/API.csproj -c Release
+      - name: Exercise C# session against real simulation process
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/4.5.1-stable
+          archive=Godot_v4.5.1-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 "$base/$archive" -o "$archive"
+          curl -fsSL --retry 3 "$base/SHA512-SUMS.txt" | grep -F "$archive" | sha512sum -c -
+          unzip -q "$archive"
+          export XDG_DATA_HOME="$(mktemp -d)"
+          exe="$PWD/Godot_v4.5.1-stable_linux.x86_64"
+          "$exe" --headless --path game --import
+          dotnet run --project tests/Unity/Bridge.csproj -- "$exe" "$PWD/game" 2>&1 | tee session.log
+          if grep -F 'SCRIPT ERROR' session.log; then exit 1; fi
