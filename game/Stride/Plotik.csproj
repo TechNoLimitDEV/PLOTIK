@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <StridePlatform Condition="$([MSBuild]::IsOSPlatform('Linux'))">Linux</StridePlatform>
+    <StridePlatform Condition="'$(RuntimeIdentifier)'=='win-x64'">Windows</StridePlatform>
+    <StridePlatform Condition="'$(RuntimeIdentifier)'=='osx-arm64'">macOS</StridePlatform>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>Plotik</AssemblyName>

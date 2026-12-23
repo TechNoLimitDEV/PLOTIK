@@ -1,9 +1,9 @@
-name: Portable builds
+name: Native packages
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/portable.yml', 'tools/portable.sh']
+    paths: ['.github/workflows/portable.yml', 'tools/portable.sh','tools/alpha-version','tools/apple.sh']
 permissions:
   contents: read
 jobs:
@@ -15,17 +15,36 @@ jobs:
       - run: bash tools/portable.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: PLOTIK-Alpha-portable
+          name: Runtime
           path: dist/*
           compression-level: 1
           retention-days: 1
   windows:
     needs: export
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
-          name: PLOTIK-Alpha-portable
-      - run: python tools/native.py Windows-x64
+          name: Runtime
+          path: dist
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Compile Stride client
+        run: |
+          python tools/stride-build.py -r win-x64 --self-contained
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dotnet publish game/Stride/Plotik.csproj -c Release -r win-x64 --self-contained --no-build -o bundle
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item dist/PlotikRules.exe bundle
+          if (!(Test-Path bundle/data)) { Copy-Item -Recurse game/Stride/bin/Release/net10.0/win-x64/data bundle }
+          python tools/native.py Windows-x64
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python -c "import shutil; shutil.make_archive('dist/PLOTIK-Game-Windows-x64','zip','bundle')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Windows
+          path: dist/PLOTIK-Game-Windows-x64.zip
+          retention-days: 1

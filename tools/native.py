@@ -1,5 +1,5 @@
 """Exercise the actual exported executables on a fresh Actions VM."""
-import os, platform, subprocess, sys, time, pathlib, shutil
+import os, platform, subprocess, sys, time, shutil
 from pathlib import Path
 target=sys.argv[1]
 def run(*a,timeout=60):
@@ -7,17 +7,19 @@ def run(*a,timeout=60):
     subprocess.run(a,check=True,timeout=timeout)
 print(platform.platform(), platform.machine(),flush=True)
 if target=='Windows-x64':
-    shutil.unpack_archive(f'PLOTIK-Game-{target}.zip','unpacked')
-    game=Path('unpacked/PLOTIK.exe').resolve()
-    launcher=Path('PLOTIK-Launcher-Windows-x64.exe').resolve()
+    game=Path('bundle/PlotikRules.exe').resolve()
+    launcher=Path('dist/PLOTIK-Launcher-Windows-x64.exe').resolve()
+    client=Path('bundle/Plotik.exe').resolve()
+    run(client,'--rules-test')
 else:
-    run('ditto','-x','-k',f'PLOTIK-Game-{target}.zip','unpacked')
-    run('hdiutil','attach',f'PLOTIK-Launcher-{target}.dmg','-mountpoint','/Volumes/PlotikTest','-nobrowse')
-    game=next(Path('unpacked').glob('*.app/Contents/MacOS/*')).resolve()
+    run('ditto','-x','-k',f'dist/PLOTIK-Game-{target}.zip','unpacked')
+    run('hdiutil','attach',f'dist/PLOTIK-Launcher-{target}.dmg','-mountpoint','/Volumes/PlotikTest','-nobrowse')
+    game=next(Path('unpacked').glob('*.app/Contents/MacOS/PlotikRules')).resolve()
     launcher=next(Path('/Volumes/PlotikTest').glob('*.app/Contents/MacOS/*'))
     for binary in [game,launcher]:
         run('lipo','-verify_arch','arm64' if 'ARM' in target else 'x86_64',binary)
         run('codesign','--verify','--deep','--strict',binary.parents[2])
+    if 'ARM' in target:run(game.with_name('Plotik'),'--rules-test')
 for exe in [launcher,game]:
     run(exe,'--headless','--','--smoke')
 env=dict(os.environ,PLOTIK_PASSWORD='local-test')

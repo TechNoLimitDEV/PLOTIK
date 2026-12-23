@@ -12,7 +12,25 @@ internal static class Program
 {
     static void Main(string[] args)
     {
-        using var rules = args.Contains("--capture")?null:new Session();
+        using var rules = new Session();
+        if(args.Contains("--rules-test"))
+        {
+            rules.Send(new{start="solo",slot=5,mode=1,seed=72});
+            var limit=DateTime.UtcNow.AddSeconds(12);
+            bool crafted=false;
+            while(DateTime.UtcNow<limit)
+            {
+                if(rules.Frames.TryDequeue(out var packet)&&packet.TryGetProperty("me",out var player))
+                {
+                    if(player.GetProperty("bag").TryGetProperty("rod",out _)){
+                        Console.WriteLine("WORLD_CLIENT_OK");return;
+                    }
+                    if(!crafted){rules.Send(new{act="craft",item="rod"});crafted=true;}
+                }
+                Thread.Sleep(20);
+            }
+            throw new TimeoutException("World did not reply");
+        }
         using var game = new Game();
         game.Script.AddTask(async () => {
             var pipeline = GraphicsCompositorHelper.CreateDefault(enablePostEffects:false, clearColor:new Color(116,198,231));
@@ -29,41 +47,10 @@ internal static class Program
             game.Window.Title="PLOTIK • Stride";
             var waves=new Sea(game,scene);
             var paint=Surface.Paint(game);
-            if(rules!=null)
-            {
-                var client=new Play(game,scene,camera,rules,waves,paint);
-                while(game.IsRunning) {
-                    await game.Script.NextFrame();
-                    client.Step(Math.Clamp((float)game.UpdateTime.Elapsed.TotalSeconds,0.001f,0.1f),args);
-                }
-                return;
-            }
-            void Show(string name,Surface s,Vector3 position)
-            {
-                var obj=new Entity(name){new ModelComponent(s.Bake(game,paint))};
-                obj.Transform.Position=position;
-                scene.Entities.Add(obj);
-            }
-            Show("island",Archipelago.Island(52,8.84f,1.3f,0,72),new Vector3(0,0,-66));
-            for(int x=-1;x<=1;x++)
-            for(int z=-1;z<=1;z++) Show("deck",Archipelago.Deck(x*3+z+9),new(x*2,.55f,z*2));
-            Show("sail",Archipelago.Sail(),new(1,.55f,0));
-            Show("chest",Archipelago.Prop("box"),new(-1.9f,.55f,1));
-            Show("lamp",Archipelago.Prop("lamp"),new(-1.9f,.55f,-2));
-            camera.Transform.Position=new(4.1f,3.5f,10.4f);
-            camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(.32f,-.122f,0);
-            int frame=0;
+            var client=new Play(game,scene,camera,rules,waves,paint);
             while(game.IsRunning) {
                 await game.Script.NextFrame();
-                waves.Update(camera.Transform.Position,frame*.04f,false);
-                if(++frame==15) {
-                    Console.WriteLine("STRIDE_RENDERED");
-                    if(args.Contains("--capture")) {
-                        File.WriteAllText("ready.txt","OK");
-                        Thread.Sleep(3500);
-                        game.Exit();
-                    }
-                }
+                client.Step(Math.Clamp((float)game.UpdateTime.Elapsed.TotalSeconds,0.001f,0.1f),args);
             }
         });
         game.Run();

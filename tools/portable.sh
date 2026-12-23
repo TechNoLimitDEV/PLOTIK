@@ -18,13 +18,14 @@ export_game(){
  if grep 'SCRIPT ERROR' export.log; then exit 1; fi
  test -e "$3"
 }
-export_game game "Windows Desktop" build/PLOTIK.exe
+export_game game "Windows Desktop" build/PlotikRules.exe
 export_game launcher "Windows Desktop" dist/PLOTIK-Launcher-Windows-x64.exe
 export_game game Linux build/PlotikRules
 export_game game Linux dist/PLOTIK-Dedicated-Server
-zip -j -q dist/PLOTIK-Game-Windows-x64.zip build/PLOTIK.exe
+cp build/PlotikRules.exe dist/PlotikRules.exe
 export_game game macOS "build/PLOTIK.app"
 export_game launcher macOS "build/PLOTIK Launcher.app"
 file build/*.app/Contents/MacOS/* dist/*
+(cd build; zip -qr ../dist/AppleTemplates.zip *.app)
 timeout 25 dist/PLOTIK-Dedicated-Server --headless -- --server --smoke | tee dedicated.log
 grep -q PLOTIK_READY dedicated.log
