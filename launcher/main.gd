@@ -268,6 +268,7 @@ func install():
  chunk()
 
 func chunk():
+ if paused or state!="fetch": return
  offset=0
  if FileAccess.file_exists(archive_name):
   var f=FileAccess.open(archive_name,FileAccess.READ)
@@ -296,7 +297,13 @@ func toggle():
   chunk()
  else:
   paused=true
+  file.request_completed.disconnect(downloaded)
   file.cancel_request()
+  file.queue_free()
+  file=HTTPRequest.new()
+  add_child(file)
+  file.use_threads=true
+  file.request_completed.connect(downloaded)
   message.text=l("Пауза","Paused")
   refresh()
 

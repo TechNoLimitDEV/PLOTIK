@@ -26,3 +26,4 @@ sleep 1
 timeout 30 godot --headless --path launcher --script res://test_install.gd 2>&1 | tee install.log
 grep -q INSTALL_RESUME_REPAIR_ROLLBACK_OK install.log
 ! grep -E 'ERROR:|SCRIPT ERROR' install.log || exit 1
+python3 tests/bridge.py godot

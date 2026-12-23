@@ -20,6 +20,7 @@ export_game(){
 }
 export_game game "Windows Desktop" build/PLOTIK.exe
 export_game launcher "Windows Desktop" dist/PLOTIK-Launcher-Windows-x64.exe
+export_game game Linux build/PlotikRules
 export_game game Linux dist/PLOTIK-Dedicated-Server
 zip -j -q dist/PLOTIK-Game-Windows-x64.zip build/PLOTIK.exe
 export_game game macOS "build/PLOTIK.app"

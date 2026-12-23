@@ -47,6 +47,12 @@ func item(k): return W.ITEMS.get(k,[k,k])[int(opt.lang)]
 func _ready():
  add_child(net)
  var args=OS.get_cmdline_user_args()
+ if "--stride" in args:
+  dedicated=true
+  var bridge=preload("res://bridge.gd").new()
+  add_child(bridge)
+  bridge.begin(net)
+  return
  dedicated="--server" in args or OS.get_executable_path().get_file()=="PLOTIK-Dedicated-Server"
  get_tree().auto_accept_quit=false
  if dedicated:
