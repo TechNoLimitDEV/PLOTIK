@@ -136,6 +136,7 @@ func exercise():
  options()
  await get_tree().process_frame
  resume()
+ net.slot=997
  if not net.sim.save_slot(997): get_tree().quit(1)
  print("GAME_OK")
  shutdown()
