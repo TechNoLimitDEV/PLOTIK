@@ -1,6 +1,16 @@
 # ПЛОТИК · PLOTIK
 
-**Эхо «Ската»**　/　Выживание в открытом океане　·　Stride 4.4.3　·　Alpha
+**Эхо «Ската»**　/　Выживание в открытом океане　·　Unity 6.3 в разработке　·　Alpha 1 доступна для скачивания
+
+[Скачать Alpha 1 / Download](https://github.com/TechNoLimitDEV/PLOTIK/releases/tag/v0.1.0-alpha.1)　·　[Исходники Unity / Unity sources](game/Unity)　·　[Тесты / Tests](https://github.com/TechNoLimitDEV/PLOTIK/actions)
+
+## Новые модели для Unity · Art preview
+
+[![Парус с рифами и палуба на закате](docs/screens/yard.jpg)](docs/screens/yard.jpg)
+
+*Проверка моделей и материалов в Blender Cycles. Вода и освещение на этом рендере студийные. Клиент Unity ещё не выпущен. / Offline Blender render of the new Unity assets. The water and lighting are specific to this preview. The Unity build is pending.*
+
+## Игровые кадры Alpha 1 · Gameplay
 
 [![Плот у тропического острова](docs/screens/frame.jpg)](docs/screens/frame.jpg)
 
@@ -21,13 +31,13 @@
 
 **Первое плавание.** Выберите слот клавишей Tab и нажмите Enter. Повернитесь к острову и нажмите H, чтобы взять курс. G бросает якорь. На берегу найдите красный радиобуй и нажмите E. Для инвентаря нажмите I, для строительства — B, для карты — M.
 
-**Ранняя Alpha.** Графический клиент переходит на Stride. Игровые правила, миры и ENet обслуживает общий процесс на Godot 4.5.1. Для Mac Intel сохранён прежний клиент. Смешанные сессии и нагрузка в 16 игроков пока не подтверждены. Используйте доверенную локальную сеть или VPN.
+**Ранняя Alpha.** В скачиваемой версии Windows и Mac ARM64 используется Stride. Новый клиент на Unity находится в разработке. Игровые правила, миры и ENet обслуживает общий процесс на Godot 4.5.1. Для Mac Intel сохранён прежний клиент. Смешанные сессии и нагрузка в 16 игроков пока не подтверждены. Используйте доверенную локальную сеть или VPN.
 
 ## English
 
 Follow the missing research vessel's signal north. Choose a slot with Tab and press Enter. Face the island and press H to set course, G to anchor and E to scan the red buoy. Open your pack with I, build with B, and chart the archipelago with M.
 
-Early Alpha. The images show the Stride client running with a live world. A bundled Godot worker runs the simulation, saves and ENet sessions. Intel Mac retains the earlier renderer. Use a trusted LAN or VPN. Mixed-platform sessions and 16-player capacity are unverified.
+Early Alpha. The gameplay stills show the released Stride client running with a live world. A bundled Godot worker runs the simulation, saves and ENet sessions. Intel Mac retains the earlier renderer. Use a trusted LAN or VPN. Mixed-platform sessions and 16-player capacity are unverified.
 
 ## Интерфейс / In game
 
@@ -35,7 +45,7 @@ Early Alpha. The images show the Stride client running with a live world. A bund
 
 ## Для разработчиков / Development
 
-The Stride client lives in [game/Stride](game/Stride). The authoritative [simulation](game/world.gd) and [network](game/network.gd) run in the bundled PlotikRules worker. The [launcher](launcher) is an independent Godot project. [Frontend CI](.github/workflows/stride.yml) builds Stride with .NET 10 and captures gameplay using a virtual display. [Packaging](.github/workflows/portable.yml) builds self-contained Windows binaries and tests local server connections. The [Apple pipeline](.github/workflows/apple.yml) targets separate native bundles. Packages are free to play. No paid services, Steam account or telemetry are required.
+The Unity port is in [game/Unity](game/Unity). The released Stride client lives in [game/Stride](game/Stride). The authoritative [simulation](game/world.gd) and [network](game/network.gd) run in the bundled PlotikRules worker. The [launcher](launcher) is an independent Godot project. [Frontend CI](.github/workflows/stride.yml) builds Stride with .NET 10 and captures gameplay using a virtual display. [Packaging](.github/workflows/portable.yml) builds self-contained Windows binaries and tests local server connections. The [Apple pipeline](.github/workflows/apple.yml) targets separate native bundles. Packages are free to play. No paid services, Steam account or telemetry are required.
 
 For contributors with Godot 4.5.1 and .NET 10 on Linux, put godot on PATH, then run these commands from the repository root. Tests use disposable profiles.
 

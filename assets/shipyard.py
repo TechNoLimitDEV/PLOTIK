@@ -153,6 +153,7 @@ def lockers():
         for i in range(4):plank(y,.105+i*.132,.07,1.23,'dark' if i%2 else 'teak',h=.127)
     for x in [-.57,.57]:
         beam((x,-.325,.31),(x,.325,.31),.075,.53)
+    plank(0,.633,.773,1.235,"dark",h=.085)
     for z in (.045,.57,.694):
         plank(0,z,.813,1.28,'iron' if z!=.694 else 'teak',h=.065)
     for x in [-.5,.5]:
