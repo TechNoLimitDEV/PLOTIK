@@ -159,7 +159,7 @@ static class Archipelago
         m.Tube(Up*1.35f,Up*1.53f,.104f,.105f,skin);
         m.Oval(new(0,1.6f,0),new(.174f,.207f,.177f),skin,24);
         m.Oval(new(0,1.705f,.026f),new(.184f,.14f,.181f),hair,24,.059f);
-        for(int j=0;j<12;j++)m.Oval(new(0,1.659f,.02f)+Rad(j*.29f)*.151f,new(.05f,.097f,.054f),hair);
+        for(int j=0;j<12;j++)m.Oval(new V(0,1.659f,.02f)+Rad(j*.29f)*.151f,new(.05f,.097f,.054f),hair);
         foreach(float x in new[]{-.065f,.065f}){
             m.Oval(new(x,1.606f,-.161f),new(.028f,.018f,.012f),0xffead1);
             m.Oval(new(x,1.605f,-.171f),new(.011f,.013f,.009f),hair);

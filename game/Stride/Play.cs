@@ -29,7 +29,7 @@ sealed class Play(Game game,Scene scene,Entity camera,Session session,Sea sea,Ma
     static V Pos(JsonElement v)=>new(F(v,"x"),F(v,"y"),F(v,"z"));
     bool Click(Keys key)=>game.Input.IsKeyPressed(key);
     bool Down(Keys key)=>game.Input.IsKeyDown(key);
-    void Hud(int x,int y,string text)=>game.DebugText.Print(text,new Int2(x,y));
+    void Hud(int x,int y,string text)=>game.DebugTextSystem.Print(text,new Int2(x,y));
     void Act(string act,string item="")=>session.Send(new{act,item,rot});
     void Spawn(string id,string type,V point,float rotation,Func<Surface> geometry)
     {
