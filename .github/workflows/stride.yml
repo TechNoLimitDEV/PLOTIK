@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ['game/Stride/**', 'tools/stride*', '.github/workflows/stride.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -26,3 +26,20 @@ jobs:
           sudo apt-get install -y -qq mesa-vulkan-drivers libopenal1 libvulkan1 imagemagick
           export ALSOFT_DRIVERS=null
           xvfb-run -a -s '-screen 0 1600x1000x24' bash tools/stride-render.sh
+      - name: Save actual Stride frame on preview branch
+        run: |
+          cp preview.jpg "$RUNNER_TEMP/frame.jpg"
+          if git ls-remote --exit-code origin refs/heads/stride-frames; then
+            git fetch origin stride-frames
+            git checkout -b stride-frames FETCH_HEAD
+          else
+            git checkout --orphan stride-frames
+            git rm -rf --cached .
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$RUNNER_TEMP/frame.jpg" frame.jpg
+          git add frame.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "Render Stride frame $GITHUB_SHA"
+          git push origin HEAD:refs/heads/stride-frames

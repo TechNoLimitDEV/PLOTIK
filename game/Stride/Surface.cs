@@ -97,7 +97,7 @@ public sealed class Surface(int seed = 197)
         var v=Vertices.ToArray();
         var i=Triangles.ToArray();
         var vb=Buffer.New(game.GraphicsDevice,v,BufferFlags.VertexBuffer,dynamic?GraphicsResourceUsage.Dynamic:GraphicsResourceUsage.Default);
-        var ib=Buffer.New(game.GraphicsDevice,i,BufferFlags.IndexBuffer);
+        var ib=Buffer.New(game.GraphicsDevice,i,BufferFlags.IndexBuffer,GraphicsResourceUsage.Default);
         var draw=new MeshDraw{
             VertexBuffers=[new VertexBufferBinding(vb,VertexPositionNormalColor.Layout,v.Length)],
             IndexBuffer=new IndexBufferBinding(ib,true,i.Length),DrawCount=i.Length,PrimitiveType=PrimitiveType.TriangleList};

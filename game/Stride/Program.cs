@@ -31,6 +31,21 @@ internal static class Program
                 Diffuse=new MaterialDiffuseMapFeature(new ComputeColor(new Color(16,137,156))),
                 DiffuseModel=new MaterialDiffuseLambertModelFeature() }}));
             scene.Entities.Add(new Entity("Ocean"){new ModelComponent(water)});
+            var paint=Surface.Paint(game);
+            void Show(string name,Surface s,Vector3 position)
+            {
+                var obj=new Entity(name){new ModelComponent(s.Bake(game,paint))};
+                obj.Transform.Position=position;
+                scene.Entities.Add(obj);
+            }
+            Show("island",Archipelago.Island(52,8.84f,1.3f,0,72),new Vector3(0,0,-66));
+            for(int x=-1;x<=1;x++)
+            for(int z=-1;z<=1;z++) Show("deck",Archipelago.Deck(x*3+z+9),new(x*2,.55f,z*2));
+            Show("sail",Archipelago.Sail(),new(1,.55f,0));
+            Show("chest",Archipelago.Prop("box"),new(-1.9f,.55f,1));
+            Show("lamp",Archipelago.Prop("lamp"),new(-1.9f,.55f,-2));
+            camera.Transform.Position=new(4.6f,3.8f,7.6f);
+            camera.Transform.Rotation=Quaternion.RotationYawPitchRoll(.48f,-.265f,0);
             int frame=0;
             while(game.IsRunning) {
                 await game.Script.NextFrame();
@@ -38,7 +53,7 @@ internal static class Program
                     Console.WriteLine("STRIDE_RENDERED");
                     if(args.Contains("--capture")) {
                         File.WriteAllText("ready.txt","OK");
-                        await Task.Delay(3500);
+                        Thread.Sleep(3500);
                         game.Exit();
                     }
                 }
