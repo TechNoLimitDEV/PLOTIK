@@ -26,11 +26,7 @@ internal static class Program
             scene.Entities.Add(sun);
             scene.Entities.Add(new Entity("Sky") {new LightComponent { Type=new LightAmbient(),Intensity=0.48f }});
             game.Window.Title="PLOTIK • Stride";
-            var water=new PlaneProceduralModel{ Size=new Vector2(700,700) }.Generate(game.Services);
-            water.Materials.Add(Material.New(game.GraphicsDevice,new MaterialDescriptor { Attributes = {
-                Diffuse=new MaterialDiffuseMapFeature(new ComputeColor(new Color(16,137,156))),
-                DiffuseModel=new MaterialDiffuseLambertModelFeature() }}));
-            scene.Entities.Add(new Entity("Ocean"){new ModelComponent(water)});
+            var waves=new Sea(game,scene);
             var paint=Surface.Paint(game);
             void Show(string name,Surface s,Vector3 position)
             {
@@ -49,6 +45,7 @@ internal static class Program
             int frame=0;
             while(game.IsRunning) {
                 await game.Script.NextFrame();
+                waves.Update(camera.Transform.Position,frame*.04f,false);
                 if(++frame==15) {
                     Console.WriteLine("STRIDE_RENDERED");
                     if(args.Contains("--capture")) {

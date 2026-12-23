@@ -25,7 +25,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           key: stride-4.4.3-linux-sdk10
-      - run: dotnet build game/Stride/Plotik.csproj -c Release
+      - run: python3 tools/stride-build.py
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq mesa-vulkan-drivers libopenal1 libvulkan1 imagemagick
