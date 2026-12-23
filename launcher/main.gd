@@ -252,12 +252,13 @@ func intact(path,info):
   if not valid(k) or not FileAccess.file_exists(path+"/"+k) or FileAccess.get_sha256(path+"/"+k)!=info.files[k]: return false
  return true
 func repair():
+ if state!="idle": return
  if not old.is_empty() and old.version==release.version and intact(folder+"/"+old.dir,release):
   message.text=l("Файлы проверены","Files verified")
  else: install()
 
 func install():
- if release.is_empty(): return
+ if state!="idle" or release.is_empty(): return
  if DirAccess.make_dir_recursive_absolute(folder)!=OK:
   fail("Folder")
   return
@@ -290,6 +291,7 @@ func chunk():
  if file.request(base_url+release.name,headers)!=OK: fail("Download")
 
 func toggle():
+ if state!="fetch": return
  if paused:
   paused=false
   state="fetch"

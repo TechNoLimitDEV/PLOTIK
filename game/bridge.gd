@@ -124,7 +124,7 @@ func _process(dt):
   for group in [s.w.parts,s.w.loot,s.wildlife]:
    for k in group:
     var o=group[k]
-    if not o.has("hp") and o.ready>s.w.time: continue
+    if (not o.has("hp") or o.has("home")) and o.ready>s.w.time: continue
     var u=s.location(o)
     if u.distance_squared_to(s.pos(p))>140*140: continue
     var sea=o.get("sea",false)

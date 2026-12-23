@@ -23,6 +23,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_error(400)
                 return
             a,b=map(int,m.groups())
+            if a>0: __import__('time').sleep(.22)
             body=archive[a:b+1]
             self.send_response(206)
             self.send_header('Content-Range',f'bytes {a}-{b}/{len(archive)}')
@@ -31,5 +32,6 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.send_header('Content-Length',str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try: self.wfile.write(body)
+        except (BrokenPipeError,ConnectionResetError): pass
 HTTPServer(('127.0.0.1',31842),Handler).serve_forever()
