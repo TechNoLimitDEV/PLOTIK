@@ -1,0 +1,21 @@
+name: Direct3D shader stages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['game/Unity/Assets/Resources/Shaders/**','tests/check-hlsl.py','.github/workflows/hlsl.yml']
+permissions:
+  contents: read
+jobs:
+  shader:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch Unity 6.3 CGIncludes and compile Direct3D 11 stages
+        shell: pwsh
+        run: |
+          $uri = 'https://download.unity3d.com/download_unity/7a9955a4f2fa/builtin_shaders-6000.3.9f1.zip'
+          Invoke-WebRequest $uri -OutFile "$env:RUNNER_TEMP/sdk.zip"
+          Expand-Archive "$env:RUNNER_TEMP/sdk.zip" "$env:RUNNER_TEMP/shader-sdk"
+          python tests/check-hlsl.py
