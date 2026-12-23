@@ -22,8 +22,8 @@ jobs:
       - name: Compile Apple Silicon client
         run: |
           bash tools/stride-restore.sh
-          python3 tools/stride-build.py -r osx-arm64 --self-contained
-          dotnet publish game/Stride/Plotik.csproj -c Release -r osx-arm64 --self-contained --no-build -o bundle
+          python3 tools/stride-build.py -r osx-arm64 --self-contained -p:PlatformTarget=AnyCPU -p:PublishReadyToRun=false
+          dotnet publish game/Stride/Plotik.csproj -c Release -r osx-arm64 --self-contained -p:PlatformTarget=AnyCPU -p:PublishReadyToRun=false --no-build -o bundle
           test -d bundle/data || cp -r game/Stride/bin/Release/net10.0/osx-arm64/data bundle/
           file bundle/Plotik
           ls bundle/*.dylib
@@ -34,6 +34,7 @@ jobs:
         run: |
           gh release download apple-codesign/0.29.0 -R indygreg/apple-platform-rs -p '*x86_64-unknown-linux-musl.tar.gz' -D "$RUNNER_TEMP"
           tar xzf "$RUNNER_TEMP"/*x86_64-unknown-linux-musl.tar.gz -C "$RUNNER_TEMP"
+          ls "$RUNNER_TEMP"/*x86_64-unknown-linux-musl.tar.gz
           sudo install "$(find "$RUNNER_TEMP" -name rcodesign -type f | head -1)" /usr/local/bin/rcodesign
           python3 tools/apple-cross.py
       - uses: actions/upload-artifact@v4
